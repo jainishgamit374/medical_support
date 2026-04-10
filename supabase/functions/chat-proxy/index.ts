@@ -1,4 +1,7 @@
-import { corsHeaders } from '@supabase/supabase-js/cors'
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+}
 
 const WEBHOOK_URL =
   "https://primary-production-59de0.up.railway.app/webhook/55fdd1eb-7e30-4bd7-8e89-fdd07b6fcd08";
