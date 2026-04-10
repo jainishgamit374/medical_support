@@ -66,6 +66,17 @@ const ChatBot = () => {
               JSON.stringify(data);
       }
 
+      // Detect n8n webhook errors
+      if (
+        typeof reply === "string" &&
+        (reply.includes('"code":404') ||
+          reply.includes("is not registered") ||
+          reply.includes("workflow must be active"))
+      ) {
+        reply =
+          "Our assistant is temporarily unavailable. Please try again in a few minutes or contact us directly.";
+      }
+
       setMessages((prev) => [
         ...prev,
         { id: (Date.now() + 1).toString(), role: "assistant", content: reply },
