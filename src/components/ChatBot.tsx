@@ -2,9 +2,7 @@ import { useState, useRef, useEffect, type FormEvent } from "react";
 import { MessageCircle, X, Send, Bot, User } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { cn } from "@/lib/utils";
-
-const WEBHOOK_URL =
-  "https://primary-production-59de0.up.railway.app/webhook/55fdd1eb-7e30-4bd7-8e89-fdd07b6fcd08";
+import { supabase } from "@/integrations/supabase/client";
 
 interface Message {
   id: string;
