@@ -4,7 +4,7 @@ const corsHeaders = {
 }
 
 const WEBHOOK_URL =
-  "https://primary-production-59de0.up.railway.app/webhook/55fdd1eb-7e30-4bd7-8e89-fdd07b6fcd08";
+  "https://primary-production-59de0.up.railway.app/webhook-test/mychatboat";
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
