@@ -43,32 +43,27 @@ const ChatBot = () => {
     setLoading(true);
 
     try {
-      const res = await fetch(WEBHOOK_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+      const { data, error } = await supabase.functions.invoke("chat-proxy", {
+        body: {
           message: text,
           history: messages.map((m) => ({ role: m.role, content: m.content })),
-        }),
+        },
       });
 
       let reply = "Sorry, I couldn't process your request. Please try again.";
 
-      if (res.ok) {
-        const contentType = res.headers.get("content-type") || "";
-        if (contentType.includes("application/json")) {
-          const data = await res.json();
-          // Support common response shapes
-          reply =
-            data.output ||
-            data.response ||
-            data.message ||
-            data.text ||
-            data.reply ||
-            (typeof data === "string" ? data : JSON.stringify(data));
-        } else {
-          reply = await res.text();
-        }
+      if (error) throw error;
+
+      if (data) {
+        reply =
+          typeof data === "string"
+            ? data
+            : data.output ||
+              data.response ||
+              data.message ||
+              data.text ||
+              data.reply ||
+              JSON.stringify(data);
       }
 
       setMessages((prev) => [
