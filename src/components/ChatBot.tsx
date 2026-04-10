@@ -10,6 +10,36 @@ interface Message {
   content: string;
 }
 
+interface ChatProxyResponse {
+  ok?: boolean;
+  status?: number;
+  error?: string;
+  details?: string;
+  data?: unknown;
+}
+
+const FRIENDLY_UNAVAILABLE_MESSAGE =
+  "Our assistant is temporarily unavailable. Please try again in a few minutes or contact us directly.";
+
+const extractReply = (payload: unknown) => {
+  if (typeof payload === "string") return payload;
+
+  if (payload && typeof payload === "object") {
+    const data = payload as Record<string, unknown>;
+
+    return (
+      (typeof data.output === "string" && data.output) ||
+      (typeof data.response === "string" && data.response) ||
+      (typeof data.message === "string" && data.message) ||
+      (typeof data.text === "string" && data.text) ||
+      (typeof data.reply === "string" && data.reply) ||
+      JSON.stringify(payload)
+    );
+  }
+
+  return "Sorry, I couldn't process your request. Please try again.";
+};
+
 const ChatBot = () => {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([
@@ -43,7 +73,7 @@ const ChatBot = () => {
     setLoading(true);
 
     try {
-      const { data, error } = await supabase.functions.invoke("chat-proxy", {
+      const { data, error } = await supabase.functions.invoke<ChatProxyResponse>("chat-proxy", {
         body: {
           message: text,
           history: messages.map((m) => ({ role: m.role, content: m.content })),
@@ -54,40 +84,44 @@ const ChatBot = () => {
 
       if (error) throw error;
 
-      if (data) {
-        reply =
-          typeof data === "string"
-            ? data
-            : data.output ||
-              data.response ||
-              data.message ||
-              data.text ||
-              data.reply ||
-              JSON.stringify(data);
-      }
+      if (data?.ok === false) {
+        const details = typeof data.details === "string" ? data.details : "";
 
-      // Detect n8n webhook errors
-      if (
-        typeof reply === "string" &&
-        (reply.includes('"code":404') ||
-          reply.includes("is not registered") ||
-          reply.includes("workflow must be active"))
-      ) {
-        reply =
-          "Our assistant is temporarily unavailable. Please try again in a few minutes or contact us directly.";
+        if (
+          data.status === 404 ||
+          details.includes("is not registered") ||
+          details.includes("workflow must be active")
+        ) {
+          reply = FRIENDLY_UNAVAILABLE_MESSAGE;
+        } else if (data.status === 429) {
+          reply = "Too many requests — please wait a moment and try again.";
+        } else {
+          reply = data.error || FRIENDLY_UNAVAILABLE_MESSAGE;
+        }
+      } else if (data) {
+        reply = extractReply(data.data ?? data);
       }
 
       setMessages((prev) => [
         ...prev,
         { id: (Date.now() + 1).toString(), role: "assistant", content: reply },
       ]);
-    } catch {
+    } catch (err: any) {
+      const status = err?.status || err?.context?.status;
+      let errorMsg = "Oops — something went wrong. Please try again later.";
+
+      if (status === 404 || status === 502 || status === 503) {
+        errorMsg = FRIENDLY_UNAVAILABLE_MESSAGE;
+      } else if (status === 429) {
+        errorMsg = "Too many requests — please wait a moment and try again.";
+      }
+
       setMessages((prev) => [
         ...prev,
         {
           id: (Date.now() + 1).toString(),
           role: "assistant",
-          content: "Oops — something went wrong. Please try again later.",
+          content: errorMsg,
         },
       ]);
     } finally {
