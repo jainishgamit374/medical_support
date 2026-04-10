@@ -1,3 +1,3 @@
-# Welcome to your Lovable project
+# MediCare+ Landing Page
 
 TODO: Document your project here
