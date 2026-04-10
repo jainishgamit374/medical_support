@@ -1,4 +1,5 @@
 import { CheckCircle } from "lucide-react";
+import heroImg from "@/assets/hero-doctor.jpg";
 
 const stats = [
   { value: "15+", label: "Years Experience" },
@@ -9,7 +10,6 @@ const stats = [
 const HeroSection = () => (
   <section id="home" className="hero-gradient min-h-screen flex items-center pt-20">
     <div className="container mx-auto px-6 grid lg:grid-cols-5 gap-12 items-center">
-      {/* Left */}
       <div className="lg:col-span-3 space-y-8">
         <span className="animate-fade-in-up inline-block bg-teal-light text-teal text-sm font-semibold px-4 py-2 rounded-pill">
           🏥 Trusted by 50,000+ Patients
@@ -34,10 +34,9 @@ const HeroSection = () => (
         </div>
       </div>
 
-      {/* Right */}
       <div className="lg:col-span-2 relative hidden lg:block">
-        <div className="w-full aspect-[3/4] rounded-2xl bg-gradient-to-br from-navy via-teal/60 to-teal/30 relative overflow-hidden">
-          <div className="absolute inset-0 opacity-10" style={{ backgroundImage: "radial-gradient(circle at 30% 50%, rgba(255,255,255,0.3) 0%, transparent 60%)" }} />
+        <div className="w-full aspect-[3/4] rounded-2xl relative overflow-hidden">
+          <img src={heroImg} alt="Professional doctor at MediCare+ clinic" className="w-full h-full object-cover" width={768} height={1024} />
         </div>
         <div className="absolute -bottom-4 -left-4 card-medicare p-4 flex items-center gap-3 animate-fade-in-up delay-500">
           <div className="w-10 h-10 rounded-full bg-teal-light flex items-center justify-center">
