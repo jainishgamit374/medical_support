@@ -4,7 +4,7 @@ const corsHeaders = {
 }
 
 const WEBHOOK_URL =
-  "https://primary-production-59de0.up.railway.app/webhook/mychatboat";
+  "https://primary-production-ff1a0.up.railway.app/webhook-test/7fab5060-b860-4736-99b4-89d982cb1ea5";
 
 function jsonResponse(body: unknown) {
   return new Response(JSON.stringify(body), {
